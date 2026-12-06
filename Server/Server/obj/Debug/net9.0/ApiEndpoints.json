@@ -333,6 +333,16 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "Server.Controllers.HealthController",
+    "Method": "Get",
+    "RelativePath": "api/health",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "Server.Controllers.PortsController",
     "Method": "RevievPorts",
     "RelativePath": "api/Ports",

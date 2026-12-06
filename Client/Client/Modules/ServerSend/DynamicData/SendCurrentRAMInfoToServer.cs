@@ -15,7 +15,10 @@ namespace Client.Modules.ServerSend.DynamicData
             var CurrentRAMInfoModule = new CurrentRAMInfo();
             var data = CurrentRAMInfoModule.GetCurrentRAMInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/currram", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/currram", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/currram", data, stoppingToken);
         }
     }
 }

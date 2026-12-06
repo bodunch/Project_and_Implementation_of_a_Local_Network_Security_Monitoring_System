@@ -15,7 +15,10 @@ namespace Client.Modules.ServerSend.DynamicData
             var PortInfoModeule = new PortInfo();
             var data = PortInfoModeule.GetPortInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/ports", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/ports", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/ports", data, stoppingToken);
         }
     }
 }

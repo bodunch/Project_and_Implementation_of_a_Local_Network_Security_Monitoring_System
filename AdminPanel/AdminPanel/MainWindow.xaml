@@ -72,10 +72,10 @@
         </Style>
     </Window.Resources>
 
-
-    <Window.DataContext>
+<!--Старий код-->
+    <!--<Window.DataContext>
         <vm:MainViewModel />
-    </Window.DataContext>
+    </Window.DataContext>-->
 
     <Grid Background="#CCD9D9">
         <Grid.ColumnDefinitions>

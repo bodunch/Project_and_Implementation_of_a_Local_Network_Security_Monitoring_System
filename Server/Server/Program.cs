@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Server.Common;
 using Server.Data;
 using Server.Data.DbQueue;
 using Server.Services;
@@ -11,6 +12,8 @@ namespace Server
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddHostedService<ServerDiscoveryService>();
+
             builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddControllers();
@@ -19,11 +22,14 @@ namespace Server
             builder.Services.AddHostedService<DatabaseCleanupWorker>();
             builder.Services.AddSingleton<CommandQueueService>();
 
+
             var app = builder.Build();
 
             app.MapControllers();
 
-            app.Run("http://localhost:5000");
+
+            //рср
+            app.Run("http://0.0.0.0:5000");
         }
     }
 }

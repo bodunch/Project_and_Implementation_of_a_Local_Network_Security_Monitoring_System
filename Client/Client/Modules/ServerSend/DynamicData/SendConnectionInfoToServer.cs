@@ -15,7 +15,10 @@ namespace Client.Modules.ServerSend.DynamicData
             var ConnectionsInfoModeule = new ConnectionsInfo();
             var data = ConnectionsInfoModeule.GetConnectionsInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/connections", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/connections", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/connections", data, stoppingToken);
         }
     }
 }

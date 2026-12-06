@@ -15,7 +15,10 @@ namespace Client.Modules.ServerSend.DynamicData
             var AdaptersInfoModeule = new AdaptersInfo();
             var data = AdaptersInfoModeule.GetAdaptersInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/adapters", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/adapters", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/adapters", data, stoppingToken);
         }
     }
 }

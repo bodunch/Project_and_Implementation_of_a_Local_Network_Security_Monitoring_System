@@ -15,7 +15,10 @@ namespace Client.Modules.ServerSend.DynamicData
             var CurrentCPUInfoModule = new CurrentCPUInfo();
             var data = CurrentCPUInfoModule.GetCurrentCPUInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/currcpu", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/currcpu", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/currcpu", data, stoppingToken);
         }
     }
 }

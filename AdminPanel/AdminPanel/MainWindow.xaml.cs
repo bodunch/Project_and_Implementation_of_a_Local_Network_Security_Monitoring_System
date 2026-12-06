@@ -1,4 +1,5 @@
-﻿using AdminPanel.Services.Charts;
+﻿using AdminPanel.Common;
+using AdminPanel.Services.Charts;
 using AdminPanel.Services.Commands;
 using AdminPanel.Services.CPU;
 using AdminPanel.Services.Monitoring;
@@ -40,10 +41,18 @@ namespace AdminPanel
         {
             InitializeComponent();
 
+            //новий
+            _httpClient = new HttpClient();
+            Loaded += MainWindow_Loaded;
+            //всьо
+
             var cts = new CancellationToken();
             _ = BackgroundCheckerHash.HashCheckers(cts);
 
-            _httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:5000/") };
+            
+
+            //старий    
+            //_httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:5000/") };
 
             _screenReceiver = new ScreenReceiverService(5003, frame =>
             {
@@ -55,6 +64,45 @@ namespace AdminPanel
 
             _screenReceiver.StartListener();
         }
+
+        //новий код
+        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            await ConnectToServerAsync();
+
+            if (_httpClient.BaseAddress == null)
+            {
+                MessageBox.Show("Немає підключення до сервера!");
+                return;
+            }
+
+            DataContext = new MainViewModel(_httpClient);
+        }
+        private async Task ConnectToServerAsync()
+        {
+            var discovery = new ServerDiscoveryClient();
+
+            var servers = await discovery.FindServersAsync();
+
+            if (servers.Count == 0)
+            {
+                MessageBox.Show("Сервер не знайдено!");
+                return;
+            }
+
+            if (servers.Count > 1)
+            {
+                MessageBox.Show("Знайдено декілька серверів. Потрібно вибрати сервер.");
+                return;
+            }
+
+            var server = servers[0];
+
+            _httpClient.BaseAddress = new Uri(
+                $"http://{server.IpAddress}:{server.ApiPort}/"
+            );
+        }
+        //всьо
 
         private async void OpenClientInfo(object sender, RoutedEventArgs e)
         {

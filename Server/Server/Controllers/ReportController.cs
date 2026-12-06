@@ -9,6 +9,17 @@ using System.Text.Json.Nodes;
 
 namespace Server.Controllers
 {
+    [ApiController]
+    [Route("api/health")]
+    public class HealthController : ControllerBase
+    {
+        [HttpGet]
+        public IActionResult Get()
+        {
+            return Ok(new { Status = "OK" });
+        }
+    }
+
     [Route("api/[controller]")]
     [ApiController]
     public class ClientsController : ControllerBase

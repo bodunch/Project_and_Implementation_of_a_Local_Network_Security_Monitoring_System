@@ -15,7 +15,10 @@ namespace Client.Modules.ServerSend.DynamicData
             var ProcessInfoModule = new ProcessesInfo();
             var data = ProcessInfoModule.GetProcessesInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/processes", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/processes", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/processes", data, stoppingToken);
         }
     }
 }

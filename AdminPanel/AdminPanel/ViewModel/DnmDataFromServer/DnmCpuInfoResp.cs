@@ -11,16 +11,25 @@ namespace AdminPanel.ViewModel.DnmDataFromServer
     {
         private readonly RichTextBox _richTextBox;
 
+        //новий
+        private readonly HttpClient _httpClient;
+        //всьо
+
         private string currentTimeStamp;
 
-        public DnmCpuInfoResp(RichTextBox richTextBox)
+        public DnmCpuInfoResp(RichTextBox richTextBox, HttpClient httpClient)
         {
             _richTextBox = richTextBox;
+
+            //новий
+            _httpClient = httpClient;
+            //всьо
         }
 
         public async Task TakeData(string Id, CancellationToken token)
         {
-            using HttpClient client = new HttpClient();
+            //старий
+            //using HttpClient client = new HttpClient();
 
             var jsonOptions = new JsonSerializerOptions
             {
@@ -31,17 +40,30 @@ namespace AdminPanel.ViewModel.DnmDataFromServer
             {
                 try
                 {
-                    string url = "http://localhost:5000/api/clients/dynamicinfo/cpuinfo";
+                    //string url = "http://localhost:5000/api/clients/dynamicinfo/cpuinfo";
 
-                    using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, url);
+                    //новий
+                    using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, "api/clients/dynamicinfo/cpuinfo");
+                    //всьо
+
+                    //using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, url);
 
                     request.Headers.Add("ClientId", Id);
 
-                    HttpResponseMessage response = await client.SendAsync(request, token);
+                    //новий
+                    using HttpResponseMessage response = await _httpClient.SendAsync(request, token);
+                    //всьо
+
+                    //старий
+                    //HttpResponseMessage response = await client.SendAsync(request, token);
 
                     if (response.IsSuccessStatusCode)
                     {
-                        var dnmCpuInfo = await response.Content.ReadFromJsonAsync<DynamicDataFromServer>();
+                        //var dnmCpuInfo = await response.Content.ReadFromJsonAsync<DynamicDataFromServer>();
+
+                        //новий
+                        var dnmCpuInfo = await response.Content.ReadFromJsonAsync<DynamicDataFromServer>(cancellationToken: token);
+                        //всьо
 
                         if (dnmCpuInfo != null)
                         {

@@ -21,6 +21,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using AdminPanel.Common;
 
 namespace AdminPanel.ViewModel
 {
@@ -36,26 +37,82 @@ namespace AdminPanel.ViewModel
 
         private CancellationTokenSource? _streamCts;
 
-        public MainViewModel()
+        //новий
+        public ObservableCollection<DiscoveryResponse> AvailableServers { get; set; } = new();
+        public DiscoveryResponse? SelectedServer { get; set; }
+        public string ServerStatus { get; set; } = "Сервер не знайдено";
+
+        private readonly HttpClient _httpClient;
+        //всьо
+
+        public MainViewModel(HttpClient httpClient)
         {
+            //новий
+            _httpClient = httpClient;
+            //всьо
             _clientsView = CollectionViewSource.GetDefaultView(ClientsItem);
 
             _ = StartPollingAsync();
+
+
         }
+
+        //новий код
+        private readonly ServerDiscoveryClient _discovery = new();
+
+        public async Task FindServersAsync()
+        {
+            try
+            {
+                ServerStatus = "Пошук сервера...";
+
+                AvailableServers.Clear();
+
+                var servers = await _discovery.FindServersAsync();
+
+                foreach (var server in servers)
+                {
+                    AvailableServers.Add(server);
+                }
+
+                if (servers.Count == 0)
+                {
+                    ServerStatus = "Сервер не знайдено";
+                    return;
+                }
+
+                if (servers.Count == 1)
+                {
+                    SelectedServer = servers[0];
+
+                    ServerStatus = $"Знайдено: {servers[0].IpAddress}";
+
+                    return;
+                }
+
+                ServerStatus = $"Знайдено серверів: {servers.Count}. Оберіть потрібний.";
+            }
+            catch (Exception ex)
+            {
+                ServerStatus = $"Помилка: {ex.Message}";
+            }
+        }
+        //всьо
 
         private async Task StartPollingAsync()
         {
-            using HttpClient client = new HttpClient();
-
+            //новий
             while (true)
             {
                 try
                 {
-                    HttpResponseMessage response = await client.GetAsync("http://localhost:5000/api/clients");
+                    using HttpResponseMessage response =
+                        await _httpClient.GetAsync("api/clients");
 
                     if (response.IsSuccessStatusCode)
                     {
-                        var clientsList = await response.Content.ReadFromJsonAsync<List<Clients>>();
+                        var clientsList =
+                            await response.Content.ReadFromJsonAsync<List<Clients>>();
 
                         if (clientsList != null)
                         {
@@ -65,20 +122,62 @@ namespace AdminPanel.ViewModel
                             {
                                 if (!ClientsItem.Any(existing => existing.Id == c.Id))
                                 {
-                                    ClientsItem.Add(new Clients { Id = c.Id, MachineName = c.MachineName });
+                                    ClientsItem.Add(new Clients
+                                    {
+                                        Id = c.Id,
+                                        MachineName = c.MachineName
+                                    });
                                 }
                             }
+
                             _clientsView.Refresh();
                         }
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-
+                    System.Diagnostics.Debug.WriteLine(
+                        $"Polling error: {ex.Message}");
                 }
 
                 await Task.Delay(5000);
             }
+
+            //старий
+            //using HttpClient client = new HttpClient();
+
+            //while (true)
+            //{
+            //    try
+            //    {
+            //        HttpResponseMessage response = await client.GetAsync("http://localhost:5000/api/clients");
+
+            //        if (response.IsSuccessStatusCode)
+            //        {
+            //            var clientsList = await response.Content.ReadFromJsonAsync<List<Clients>>();
+
+            //            if (clientsList != null)
+            //            {
+            //                ClientsItem.Clear();
+
+            //                foreach (var c in clientsList)
+            //                {
+            //                    if (!ClientsItem.Any(existing => existing.Id == c.Id))
+            //                    {
+            //                        ClientsItem.Add(new Clients { Id = c.Id, MachineName = c.MachineName });
+            //                    }
+            //                }
+            //                _clientsView.Refresh();
+            //            }
+            //        }
+            //    }
+            //    catch
+            //    {
+
+            //    }
+
+            //    await Task.Delay(5000);
+            //}
         }
 
         private CancellationTokenSource? _currentCts;
@@ -218,7 +317,7 @@ namespace AdminPanel.ViewModel
             switch (DataType)
             {
                 case "CpuInfo":
-                    DnmCpuInfoResp dnmCpu = new DnmCpuInfoResp(targetRichTextBox);
+                    DnmCpuInfoResp dnmCpu = new DnmCpuInfoResp(targetRichTextBox, _httpClient);
                     _ = dnmCpu.TakeData(Id, token);
 
                     CpuChart cpuChart = new CpuChart(_CartesianChart);
@@ -227,7 +326,7 @@ namespace AdminPanel.ViewModel
                     break;
 
                 case "RamInfo":
-                    DnmRamInfoResp dnmRam = new DnmRamInfoResp(targetRichTextBox);
+                    DnmRamInfoResp dnmRam = new DnmRamInfoResp(targetRichTextBox, _httpClient);
                     _ = dnmRam.TakeData(Id, token);
 
                     RamChart ramChart = new RamChart(_CartesianChart);
@@ -235,7 +334,7 @@ namespace AdminPanel.ViewModel
                     break;
 
                 case "ProcessInfo":
-                    DnmProcInfoResp dnmProc = new DnmProcInfoResp(targetRichTextBox);
+                    DnmProcInfoResp dnmProc = new DnmProcInfoResp(targetRichTextBox, _httpClient);
                     _ = dnmProc.TakeData(Id, token);
 
                     ProcessesChart processChart = new ProcessesChart(_CartesianChart);
@@ -243,7 +342,7 @@ namespace AdminPanel.ViewModel
                     break;
 
                 case "PortsInfo":
-                    DnmPortsInfoResp dnmPorts = new DnmPortsInfoResp(targetRichTextBox);
+                    DnmPortsInfoResp dnmPorts = new DnmPortsInfoResp(targetRichTextBox, _httpClient);
                     _ = dnmPorts.TakeData(Id, token);
 
                     PortsChart portsChart = new PortsChart(_CartesianChart);
@@ -251,7 +350,7 @@ namespace AdminPanel.ViewModel
                     break;
 
                 case "ConnectionsInfo":
-                    DnmConnectInfoResp dnmConnect = new DnmConnectInfoResp(targetRichTextBox);
+                    DnmConnectInfoResp dnmConnect = new DnmConnectInfoResp(targetRichTextBox, _httpClient);
                     _ = dnmConnect.TakeData(Id, token);
 
                     ConnectsChart connectsChart = new ConnectsChart(_CartesianChart);
@@ -259,7 +358,10 @@ namespace AdminPanel.ViewModel
                     break;
 
                 case "ApplicationsInfo":
-                    DnmAppInfoResp dnmApp = new DnmAppInfoResp(targetRichTextBox);
+                    //новий
+                    DnmAppInfoResp dnmApp = new DnmAppInfoResp(targetRichTextBox, _httpClient);
+
+                    //DnmAppInfoResp dnmApp = new DnmAppInfoResp(targetRichTextBox);
                     _ = dnmApp.TakeData(Id, token);
 
                     AppChart appChart = new AppChart(_CartesianChart);
@@ -267,7 +369,10 @@ namespace AdminPanel.ViewModel
                     break;
 
                 case "AdaptersInfo":
-                    DnmAdaptersInfoResp dnmAdapter = new DnmAdaptersInfoResp(targetRichTextBox);
+                    //новий
+                    DnmAdaptersInfoResp dnmAdapter = new DnmAdaptersInfoResp(targetRichTextBox, _httpClient);
+                    
+                    //DnmAdaptersInfoResp dnmAdapter = new DnmAdaptersInfoResp(targetRichTextBox);
                     _ = dnmAdapter.TakeData(Id, token);
 
                     AdaptersChart adaChart = new AdaptersChart(_CartesianChart);

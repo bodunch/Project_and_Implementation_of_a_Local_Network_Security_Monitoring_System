@@ -15,7 +15,11 @@ namespace Client.Modules.ServerSend.DynamicData
             var ApplicationInfoModeule = new ApplicationInfo();
             var data = ApplicationInfoModeule.GetApplicationInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/app", data, stoppingToken);
+            //новий
+            await client.PostAsJsonAsync("api/app", data, stoppingToken);
+
+            //старий
+            //await client.PostAsJsonAsync("http://localhost:5000/api/app", data, stoppingToken);
         }
     }
 }

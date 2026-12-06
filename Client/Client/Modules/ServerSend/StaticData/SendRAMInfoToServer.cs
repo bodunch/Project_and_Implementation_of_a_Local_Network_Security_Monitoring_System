@@ -15,7 +15,10 @@ namespace Client.Modules.ServerSend.StaticData
             var RAMInfoModule = new RAMInfo();
             var data = RAMInfoModule.GetRAMInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/ram", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/ram", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/ram", data, stoppingToken);
         }
     }
 }

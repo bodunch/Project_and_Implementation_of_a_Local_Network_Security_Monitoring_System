@@ -15,7 +15,10 @@ namespace Client.Modules.ServerSend.StaticData
             var CPUInfoModule = new CPUInfo();
             var data = CPUInfoModule.GetCPUInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/cpu", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/cpu", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/cpu", data, stoppingToken);
         }
     }
 }

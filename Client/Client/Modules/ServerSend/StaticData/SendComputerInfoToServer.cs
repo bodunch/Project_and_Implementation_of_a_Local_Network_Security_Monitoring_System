@@ -15,7 +15,10 @@ namespace Client.Modules.ServerSend.StaticData
             var computerInfoModule = new ComputerInfo();
             var data = computerInfoModule.GetComputerInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/computer", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/computer", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/computer", data, stoppingToken);
         }
     }
 }

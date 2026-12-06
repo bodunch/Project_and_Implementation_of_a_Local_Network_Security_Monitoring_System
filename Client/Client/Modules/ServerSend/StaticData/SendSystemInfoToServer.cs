@@ -16,7 +16,10 @@ namespace Client.Modules.ServerSend.StaticData
             var systemInfoModule = new SystemInfo();
             var data = systemInfoModule.GetSystemInfo();
 
-            await client.PostAsJsonAsync("http://localhost:5000/api/system", data, stoppingToken);
+            //await client.PostAsJsonAsync("http://localhost:5000/api/system", data, stoppingToken);
+
+            //новий
+            await client.PostAsJsonAsync("api/system", data, stoppingToken);
         }
     }
 }
